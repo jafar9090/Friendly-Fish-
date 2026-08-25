@@ -157,7 +157,7 @@ class EchoViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setArchiveQuery(query: String) {
+    fun updateArchiveQuery(query: String) {
         archiveQuery = query
         loadArchive()
     }

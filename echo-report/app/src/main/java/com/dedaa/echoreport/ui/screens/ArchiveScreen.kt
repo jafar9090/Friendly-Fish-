@@ -101,7 +101,7 @@ fun ArchiveScreen(
         ) {
             OutlinedTextField(
                 value = vm.archiveQuery,
-                onValueChange = { vm.setArchiveQuery(it) },
+                onValueChange = { vm.updateArchiveQuery(it) },
                 label = { Text("بحث بالاسم أو رقم الملف أو الطبيب المرسل") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
