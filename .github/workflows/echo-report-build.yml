@@ -1,0 +1,35 @@
+name: Build Echo Report APK
+
+on:
+  push:
+    paths:
+      - "echo-report/**"
+      - ".github/workflows/echo-report-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        working-directory: echo-report
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: echo-report-debug-apk
+          path: echo-report/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
