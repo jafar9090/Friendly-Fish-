@@ -2,6 +2,7 @@ package com.dedaa.echoreport.data
 
 import android.content.Context
 import com.dedaa.echoreport.model.EchoReport
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
@@ -19,6 +20,8 @@ class ReportStore(context: Context) {
         encodeDefaults = true
     }
 
+    private val listSerializer = ListSerializer(EchoReport.serializer())
+
     private val dir: File
         get() = File(appContext.filesDir, "archive").apply { if (!exists()) mkdirs() }
 
@@ -29,7 +32,7 @@ class ReportStore(context: Context) {
     fun loadAll(): List<EchoReport> {
         val f = file
         if (!f.exists()) return emptyList()
-        return runCatching { json.decodeFromString<List<EchoReport>>(f.readText()) }
+        return runCatching { json.decodeFromString(listSerializer, f.readText()) }
             .getOrElse { emptyList() }
             .sortedByDescending { it.createdAt }
     }
@@ -64,7 +67,7 @@ class ReportStore(context: Context) {
     fun exportJson(): File {
         val exports = File(appContext.cacheDir, "exports").apply { if (!exists()) mkdirs() }
         val out = File(exports, "echo_archive_${System.currentTimeMillis()}.json")
-        out.writeText(json.encodeToString(loadAll()))
+        out.writeText(json.encodeToString(listSerializer, loadAll()))
         return out
     }
 
@@ -96,7 +99,7 @@ class ReportStore(context: Context) {
 
     private fun writeAll(reports: List<EchoReport>) {
         val tmp = File(dir, "patients.json.tmp")
-        tmp.writeText(json.encodeToString(reports))
+        tmp.writeText(json.encodeToString(listSerializer, reports))
         if (!tmp.renameTo(file)) {
             file.writeText(tmp.readText())
             tmp.delete()

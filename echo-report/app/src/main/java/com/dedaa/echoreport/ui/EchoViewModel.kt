@@ -21,6 +21,7 @@ import java.io.File
 
 class EchoViewModel(app: Application) : AndroidViewModel(app) {
 
+    private val appContext: android.content.Context = app.applicationContext
     private val store = ReportStore(app)
     private val settings = SettingsStore(app)
     val pin = PinManager(app)
@@ -110,7 +111,7 @@ class EchoViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshPreview() {
         viewModelScope.launch {
             val file = withContext(Dispatchers.IO) {
-                runCatching { EchoPrinter.writePdf(getApplication(), report, profile) }.getOrNull()
+                runCatching { EchoPrinter.writePdf(appContext, report, profile) }.getOrNull()
             }
             if (file != null) {
                 previewFile = file
@@ -138,7 +139,7 @@ class EchoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val file = withContext(Dispatchers.IO) {
                 store.save(toSave)
-                EchoPrinter.writePdf(getApplication(), toSave, profile)
+                EchoPrinter.writePdf(appContext, toSave, profile)
             }
             editingSavedReport = true
             previewFile = file
@@ -172,7 +173,7 @@ class EchoViewModel(app: Application) : AndroidViewModel(app) {
     fun pdfForArchived(saved: EchoReport, onReady: (File?) -> Unit) {
         viewModelScope.launch {
             val file = withContext(Dispatchers.IO) {
-                runCatching { EchoPrinter.writePdf(getApplication(), saved, profile) }.getOrNull()
+                runCatching { EchoPrinter.writePdf(appContext, saved, profile) }.getOrNull()
             }
             onReady(file)
         }
