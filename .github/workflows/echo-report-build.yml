@@ -25,7 +25,17 @@ jobs:
 
       - name: Build debug APK
         working-directory: echo-report
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee build.log
+
+      - name: Compiler errors
+        if: failure()
+        working-directory: echo-report
+        run: |
+          echo "===== COMPILER DIAGNOSTICS ====="
+          grep -E "^e: |^w: " build.log | sed 's|file:///home/runner/work/Friendly-Fish-/Friendly-Fish-/echo-report/app/src/main/java/com/dedaa/echoreport/||' | head -120 || true
+          echo "===== END ====="
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
